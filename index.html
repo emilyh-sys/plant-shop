@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: #FFFDF7; color: #2A2A1E; overflow-x: hidden; }
+  :root {
+    --cream: #FFFDF7;
+    --sage: #8BAE72;
+    --sage-light: #C5DBA8;
+    --sage-dark: #4A6B35;
+    --terracotta: #D97040;
+    --terra-light: #F5C4A0;
+    --yellow: #F5D84B;
+    --yellow-light: #FEF5C0;
+    --blush: #E8A0C0;
+    --blush-light: #FCE8F2;
+    --teal: #4AACAA;
+    --teal-light: #C0E8E8;
+    --dark: #2A2A1E;
+  }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem; position: sticky; top: 0; z-index: 100;
+    background: rgba(255,253,247,0.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(139,174,114,0.2);
+  }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--sage-dark); letter-spacing: -0.5px; }
+  .nav-logo span { color: var(--terracotta); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--dark); font-size: 0.9rem; font-weight: 400; letter-spacing: 0.3px; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--sage-dark); }
+  .nav-actions { display: flex; gap: 1rem; align-items: center; }
+  .nav-cart { background: var(--sage-dark); color: white; border: none; padding: 0.6rem 1.4rem; border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+  .nav-cart:hover { background: var(--terracotta); }
+
+  /* HERO */
+  .hero {
+    display: grid; grid-template-columns: 1fr 1fr;
+    min-height: 88vh; padding: 0 4rem;
+    gap: 2rem; align-items: center;
+    background: linear-gradient(135deg, #FFFDF7 0%, #F2F9EC 100%);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; right: -100px; top: -100px;
+    width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(197,219,168,0.35) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: ''; position: absolute; left: -60px; bottom: -60px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,200,160,0.3) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-text { position: relative; z-index: 1; }
+  .hero-tag { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--yellow-light); border: 1px solid var(--yellow); color: #7A6B10; padding: 0.4rem 1rem; border-radius: 50px; font-size: 0.8rem; font-weight: 500; margin-bottom: 1.5rem; }
+  .hero-tag::before { content: '✦'; font-size: 0.7rem; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: 4.2rem; line-height: 1.1; color: var(--dark); margin-bottom: 1.2rem; }
+  .hero h1 em { font-style: italic; color: var(--sage-dark); }
+  .hero p { font-size: 1.05rem; color: #5A5A45; line-height: 1.7; max-width: 440px; margin-bottom: 2rem; font-weight: 300; }
+  .hero-actions { display: flex; gap: 1rem; align-items: center; }
+  .btn-primary { background: var(--terracotta); color: white; border: none; padding: 0.9rem 2rem; border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+  .btn-primary:hover { background: #C05828; transform: translateY(-1px); }
+  .btn-secondary { background: transparent; color: var(--dark); border: 1.5px solid rgba(42,42,30,0.25); padding: 0.9rem 2rem; border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 400; cursor: pointer; transition: all 0.2s; }
+  .btn-secondary:hover { border-color: var(--sage-dark); color: var(--sage-dark); }
+  .hero-stats { display: flex; gap: 2.5rem; margin-top: 2.8rem; padding-top: 2rem; border-top: 1px solid rgba(139,174,114,0.25); }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--dark); }
+  .stat-label { font-size: 0.8rem; color: #888870; margin-top: 2px; letter-spacing: 0.3px; }
+  
+  /* HERO VISUAL */
+  .hero-visual { position: relative; display: flex; align-items: center; justify-content: center; height: 520px; }
+  .hero-blob {
+    position: absolute; width: 400px; height: 400px;
+    background: radial-gradient(circle at 40% 40%, var(--sage-light) 0%, #D8EDCA 60%, transparent 80%);
+    border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
+    animation: blobmorph 6s ease-in-out infinite;
+  }
+  @keyframes blobmorph {
+    0%, 100% { border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%; }
+    33% { border-radius: 45% 55% 40% 60% / 55% 45% 60% 40%; }
+    66% { border-radius: 55% 45% 60% 40% / 40% 55% 45% 60%; }
+  }
+  .hero-card-main {
+    position: relative; z-index: 2;
+    background: white; border-radius: 24px; padding: 1.2rem;
+    box-shadow: 0 12px 48px rgba(74,107,53,0.15);
+    width: 220px;
+  }
+  .plant-img { width: 100%; height: 200px; background: linear-gradient(160deg, #C5DBA8, #8BAE72); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 5rem; margin-bottom: 0.8rem; }
+  .hero-card-main .plant-name { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--dark); }
+  .hero-card-main .plant-price { font-size: 1.3rem; font-weight: 500; color: var(--terracotta); margin-top: 0.2rem; }
+  .hero-card-main .add-btn { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: var(--sage-dark); color: white; border: none; border-radius: 50%; font-size: 1.2rem; cursor: pointer; margin-top: 0.8rem; float: right; transition: background 0.2s; }
+  .hero-card-main .add-btn:hover { background: var(--terracotta); }
+  .float-badge { position: absolute; z-index: 3; background: white; border-radius: 16px; padding: 0.7rem 1rem; box-shadow: 0 8px 28px rgba(0,0,0,0.1); }
+  .badge-tl { top: 60px; left: 30px; display: flex; align-items: center; gap: 0.5rem; }
+  .badge-tl .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sage); }
+  .badge-tl span { font-size: 0.78rem; font-weight: 500; color: var(--sage-dark); }
+  .badge-br { bottom: 80px; right: 10px; }
+  .badge-br .pct { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--terracotta); }
+  .badge-br .txt { font-size: 0.75rem; color: #888; margin-top: 1px; }
+
+  /* MARQUEE */
+  .marquee-bar { background: var(--sage-dark); color: white; padding: 0.8rem 0; overflow: hidden; white-space: nowrap; }
+  .marquee-inner { display: inline-flex; animation: marquee 18s linear infinite; }
+  .marquee-inner span { font-size: 0.85rem; font-weight: 300; letter-spacing: 0.5px; padding: 0 2.5rem; }
+  .marquee-inner .dot { color: var(--yellow); }
+  @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  /* SECTION COMMON */
+  section { padding: 5rem 4rem; }
+  .section-label { font-size: 0.78rem; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--terracotta); margin-bottom: 0.6rem; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 2.6rem; color: var(--dark); line-height: 1.2; }
+
+  /* CATEGORIES */
+  .categories-section { background: #FFFDF7; }
+  .categories-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; }
+  .view-all { font-size: 0.85rem; color: var(--sage-dark); text-decoration: none; border-bottom: 1px solid var(--sage-dark); padding-bottom: 1px; }
+  .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+  .cat-card { border-radius: 20px; padding: 1.5rem; position: relative; overflow: hidden; cursor: pointer; transition: transform 0.25s; }
+  .cat-card:hover { transform: translateY(-4px); }
+  .cat-card.c1 { background: var(--teal-light); }
+  .cat-card.c2 { background: var(--blush-light); }
+  .cat-card.c3 { background: var(--yellow-light); }
+  .cat-card.c4 { background: var(--terra-light); }
+  .cat-emoji { font-size: 2.8rem; margin-bottom: 1rem; }
+  .cat-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--dark); margin-bottom: 0.3rem; }
+  .cat-count { font-size: 0.8rem; color: #888; }
+  .cat-arrow { position: absolute; bottom: 1.2rem; right: 1.2rem; width: 32px; height: 32px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--dark); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+  /* PRODUCTS */
+  .products-section { background: #F5F9F0; }
+  .products-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; }
+  .filter-pills { display: flex; gap: 0.6rem; }
+  .pill { padding: 0.4rem 1.1rem; border-radius: 50px; font-size: 0.82rem; border: 1.5px solid transparent; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .pill.active { background: var(--sage-dark); color: white; border-color: var(--sage-dark); }
+  .pill:not(.active) { background: white; color: var(--dark); border-color: rgba(42,42,30,0.18); }
+  .pill:not(.active):hover { border-color: var(--sage-dark); color: var(--sage-dark); }
+  .products-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4rem; }
+  .product-card { background: white; border-radius: 20px; overflow: hidden; cursor: pointer; transition: all 0.25s; }
+  .product-card:hover { transform: translateY(-5px); box-shadow: 0 16px 48px rgba(74,107,53,0.12); }
+  .product-img { height: 200px; display: flex; align-items: center; justify-content: center; font-size: 4rem; position: relative; }
+  .product-img.bg1 { background: linear-gradient(145deg, #C5DBA8, #A8D08A); }
+  .product-img.bg2 { background: linear-gradient(145deg, #F5D8B8, #F0B888); }
+  .product-img.bg3 { background: linear-gradient(145deg, #C0E8E8, #88CCCC); }
+  .product-img.bg4 { background: linear-gradient(145deg, #F8D0E0, #F0A8C8); }
+  .product-img.bg5 { background: linear-gradient(145deg, #F8F0C0, #F0D878); }
+  .product-img.bg6 { background: linear-gradient(145deg, #C8DBA8, #A0C880); }
+  .product-img.bg7 { background: linear-gradient(145deg, #D8C8F0, #B8A0E0); }
+  .product-img.bg8 { background: linear-gradient(145deg, #C8E8D8, #A0D0B8); }
+  .product-badge { position: absolute; top: 10px; left: 10px; font-size: 0.7rem; font-weight: 500; padding: 3px 10px; border-radius: 50px; }
+  .badge-new { background: var(--yellow); color: #6A5A00; }
+  .badge-sale { background: var(--terracotta); color: white; }
+  .badge-pop { background: var(--blush); color: #6A1840; }
+  .product-info { padding: 1rem 1.2rem 1.2rem; }
+  .product-care { display: flex; gap: 0.5rem; margin-bottom: 0.6rem; }
+  .care-icon { font-size: 0.75rem; background: #F2F9EC; color: var(--sage-dark); padding: 2px 8px; border-radius: 50px; }
+  .product-name { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--dark); margin-bottom: 0.2rem; }
+  .product-latin { font-size: 0.78rem; color: #999; font-style: italic; margin-bottom: 0.7rem; }
+  .product-bottom { display: flex; justify-content: space-between; align-items: center; }
+  .product-price { font-size: 1.15rem; font-weight: 500; color: var(--dark); }
+  .add-to-cart { background: var(--sage-light); color: var(--sage-dark); border: none; padding: 0.45rem 0.9rem; border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+  .add-to-cart:hover { background: var(--sage-dark); color: white; }
+
+  /* BANNER */
+  .banner-section { padding: 4rem; }
+  .banner { background: var(--sage-dark); color: white; border-radius: 28px; padding: 4rem; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3rem; position: relative; overflow: hidden; }
+  .banner::before {
+    content: ''; position: absolute; right: 200px; top: -50px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .banner::after {
+    content: ''; position: absolute; right: 100px; bottom: -80px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: rgba(197,219,168,0.12);
+  }
+  .banner h2 { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 0.8rem; line-height: 1.2; }
+  .banner h2 em { font-style: italic; color: var(--yellow); }
+  .banner p { font-size: 1rem; opacity: 0.75; font-weight: 300; max-width: 420px; }
+  .banner-right { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+  .banner-emojis { font-size: 4rem; line-height: 1; position: relative; z-index: 1; }
+  .btn-light { background: white; color: var(--sage-dark); border: none; padding: 0.85rem 2rem; border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+  .btn-light:hover { background: var(--yellow); color: var(--dark); }
+
+  /* TESTIMONIALS */
+  .testimonials-section { background: #FFFDF7; }
+  .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2.5rem; }
+  .testi-card { background: white; border-radius: 20px; padding: 1.8rem; border: 1px solid rgba(139,174,114,0.2); position: relative; }
+  .testi-card.accent { background: var(--sage-dark); color: white; }
+  .testi-card.accent .testi-text { color: rgba(255,255,255,0.85); }
+  .testi-card.accent .testi-name { color: white; }
+  .testi-card.accent .testi-title { color: rgba(255,255,255,0.5); }
+  .stars { color: var(--yellow); font-size: 0.85rem; margin-bottom: 1rem; letter-spacing: 2px; }
+  .testi-card.accent .stars { color: var(--yellow); }
+  .testi-text { font-size: 0.92rem; line-height: 1.7; color: #555540; margin-bottom: 1.5rem; font-style: italic; }
+  .testi-author { display: flex; align-items: center; gap: 0.8rem; }
+  .testi-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+  .av1 { background: var(--teal-light); }
+  .av2 { background: var(--blush-light); }
+  .av3 { background: var(--yellow-light); }
+  .testi-name { font-weight: 500; font-size: 0.9rem; color: var(--dark); }
+  .testi-title { font-size: 0.78rem; color: #AAA; margin-top: 1px; }
+
+  /* FOOTER */
+  footer { background: var(--dark); color: white; padding: 4rem; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+  .footer-brand .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 0.8rem; color: white; }
+  .footer-brand .footer-logo span { color: var(--sage-light); }
+  .footer-brand p { font-size: 0.85rem; opacity: 0.55; line-height: 1.7; font-weight: 300; max-width: 240px; }
+  .footer-col h4 { font-size: 0.8rem; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.5; margin-bottom: 1.2rem; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; }
+  .footer-col ul a { font-size: 0.85rem; color: rgba(255,255,255,0.65); text-decoration: none; transition: color 0.2s; }
+  .footer-col ul a:hover { color: var(--sage-light); }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; }
+  .footer-bottom p { font-size: 0.8rem; opacity: 0.4; }
+  .social-links { display: flex; gap: 1rem; }
+  .social-links a { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; color: rgba(255,255,255,0.5); text-decoration: none; transition: all 0.2s; }
+  .social-links a:hover { border-color: var(--sage-light); color: var(--sage-light); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .hero-text > * { animation: fadeUp 0.7s ease both; }
+  .hero-tag { animation-delay: 0.1s; }
+  .hero h1 { animation-delay: 0.2s; }
+  .hero p { animation-delay: 0.3s; }
+  .hero-actions { animation-delay: 0.4s; }
+  .hero-stats { animation-delay: 0.5s; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Lush<span>&</span>Leaf</div>
+  <ul class="nav-links">
+    <li><a href="#">Shop</a></li>
+    <li><a href="#">Collections</a></li>
+    <li><a href="#">Plant Care</a></li>
+    <li><a href="#">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="nav-cart">🛒 Cart (3)</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <div class="hero-tag">New Spring Collection 2026</div>
+    <h1>Bring your space <em>to life</em> with plants</h1>
+    <p>Discover over 300 hand-picked plants, lovingly sourced and delivered to your door. From tiny terrariums to statement tropicals.</p>
+    <div class="hero-actions">
+      <button class="btn-primary">Shop Now →</button>
+      <button class="btn-secondary">Explore Collections</button>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">300+</div>
+        <div class="stat-label">Plant varieties</div>
+      </div>
+      <div>
+        <div class="stat-num">24k</div>
+        <div class="stat-label">Happy customers</div>
+      </div>
+      <div>
+        <div class="stat-num">98%</div>
+        <div class="stat-label">Arrived healthy</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-blob"></div>
+    <div class="float-badge badge-tl">
+      <div class="dot"></div>
+      <span>Free delivery over £40</span>
+    </div>
+    <div class="hero-card-main">
+      <div class="plant-img">🌿</div>
+      <div class="plant-name">Monstera Deliciosa</div>
+      <div class="plant-price">£28.00</div>
+      <button class="add-btn">+</button>
+    </div>
+    <div class="float-badge badge-br">
+      <div class="pct">4.9★</div>
+      <div class="txt">Over 2,400 reviews</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-bar">
+  <div class="marquee-inner">
+    <span>🌱 Sustainably sourced</span><span class="dot">✦</span>
+    <span>🚚 Next-day delivery available</span><span class="dot">✦</span>
+    <span>🌿 Expert plant care guides included</span><span class="dot">✦</span>
+    <span>♻️ Eco-friendly packaging</span><span class="dot">✦</span>
+    <span>🌸 Spring sale — up to 30% off</span><span class="dot">✦</span>
+    <span>🌱 Sustainably sourced</span><span class="dot">✦</span>
+    <span>🚚 Next-day delivery available</span><span class="dot">✦</span>
+    <span>🌿 Expert plant care guides included</span><span class="dot">✦</span>
+    <span>♻️ Eco-friendly packaging</span><span class="dot">✦</span>
+    <span>🌸 Spring sale — up to 30% off</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="categories-section">
+  <div class="categories-header">
+    <div>
+      <div class="section-label">Browse By Type</div>
+      <div class="section-title">Find your perfect plant</div>
+    </div>
+    <a href="#" class="view-all">View all categories</a>
+  </div>
+  <div class="cat-grid">
+    <div class="cat-card c1">
+      <div class="cat-emoji">🌴</div>
+      <div class="cat-name">Tropical</div>
+      <div class="cat-count">84 plants</div>
+      <div class="cat-arrow">→</div>
+    </div>
+    <div class="cat-card c2">
+      <div class="cat-emoji">🌵</div>
+      <div class="cat-name">Succulents & Cacti</div>
+      <div class="cat-count">62 plants</div>
+      <div class="cat-arrow">→</div>
+    </div>
+    <div class="cat-card c3">
+      <div class="cat-emoji">🌸</div>
+      <div class="cat-name">Flowering</div>
+      <div class="cat-count">47 plants</div>
+      <div class="cat-arrow">→</div>
+    </div>
+    <div class="cat-card c4">
+      <div class="cat-emoji">🍃</div>
+      <div class="cat-name">Low Maintenance</div>
+      <div class="cat-count">91 plants</div>
+      <div class="cat-arrow">→</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products-section">
+  <div class="products-header">
+    <div>
+      <div class="section-label">Our Plants</div>
+      <div class="section-title">Staff picks this week</div>
+    </div>
+    <div class="filter-pills">
+      <button class="pill active">All</button>
+      <button class="pill">Bestsellers</button>
+      <button class="pill">New In</button>
+      <button class="pill">On Sale</button>
+    </div>
+  </div>
+  <div class="products-grid">
+    <div class="product-card">
+      <div class="product-img bg1"><span class="product-badge badge-pop">Popular</span>🌿</div>
+      <div class="product-info">
+        <div class="product-care"><span class="care-icon">💧 Easy</span><span class="care-icon">☀️ Bright</span></div>
+        <div class="product-name">Swiss Cheese Plant</div>
+        <div class="product-latin">Monstera deliciosa</div>
+        <div class="product-bottom"><span class="product-price">£28</span><button class="add-to-cart">Add to cart</button></div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="product-img bg2"><span class="product-badge badge-new">New</span>🌵</div>
+      <div class="product-info">
+        <div class="product-care"><span class="care-icon">💧 Rare</span><span class="care-icon">☀️ Full sun</span></div>
+        <div class="product-name">Golden Barrel</div>
+        <div class="product-latin">Echinocactus grusonii</div>
+        <div class="product-bottom"><span class="product-price">£18</span><button class="add-to-cart">Add to cart</button></div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="product-img bg3"><span class="product-badge badge-sale">-25%</span>🌊</div>
+      <div class="product-info">
+        <div class="product-care"><span class="care-icon">💧 Moderate</span><span class="care-icon">🌥 Low light</span></div>
+        <div class="product-name">Peace Lily</div>
+        <div class="product-latin">Spathiphyllum wallisii</div>
+        <div class="product-bottom"><span class="product-price">£22</span><button class="add-to-cart">Add to cart</button></div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="product-img bg4">🌸</div>
+      <div class="product-info">
+        <div class="product-care"><span class="care-icon">💧 Easy</span><span class="care-icon">☀️ Indirect</span></div>
+        <div class="product-name">Anthurium</div>
+        <div class="product-latin">Anthurium andraeanum</div>
+        <div class="product-bottom"><span class="product-price">£32</span><button class="add-to-cart">Add to cart</button></div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="product-img bg5"><span class="product-badge badge-pop">Popular</span>🌻</div>
+      <div class="product-info">
+        <div class="product-care"><span class="care-icon">💧 Easy</span><span class="care-icon">☀️ Bright</span></div>
+        <div class="product-name">Bird of Paradise</div>
+        <div class="product-latin">Strelitzia reginae</div>
+        <div class="product-bottom"><span class="product-price">£45</span><button class="add-to-cart">Add to cart</button></div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="product-img bg6">🍀</div>
+      <div class="product-info">
+        <div class="product-care"><span class="care-icon">💧 Rare</span><span class="care-icon">🌥 Any</span></div>
+        <div class="product-name">ZZ Plant</div>
+        <div class="product-latin">Zamioculcas zamiifolia</div>
+        <div class="product-bottom"><span class="product-price">£24</span><button class="add-to-cart">Add to cart</button></div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="product-img bg7"><span class="product-badge badge-new">New</span>🪻</div>
+      <div class="product-info">
+        <div class="product-care"><span class="care-icon">💧 Moderate</span><span class="care-icon">☀️ Indirect</span></div>
+        <div class="product-name">Chinese Evergreen</div>
+        <div class="product-latin">Aglaonema commutatum</div>
+        <div class="product-bottom"><span class="product-price">£19</span><button class="add-to-cart">Add to cart</button></div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="product-img bg8">🌿</div>
+      <div class="product-info">
+        <div class="product-care"><span class="care-icon">💧 Easy</span><span class="care-icon">🌥 Low light</span></div>
+        <div class="product-name">Pothos</div>
+        <div class="product-latin">Epipremnum aureum</div>
+        <div class="product-bottom"><span class="product-price">£14</span><button class="add-to-cart">Add to cart</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BANNER -->
+<div class="banner-section">
+  <div class="banner">
+    <div>
+      <h2>Not sure where to start? <em>We'll help.</em></h2>
+      <p>Take our 2-minute plant quiz and get a personalised list of plants that match your home, lifestyle and experience level.</p>
+      <button class="btn-light" style="margin-top: 1.8rem;">Take the quiz →</button>
+    </div>
+    <div class="banner-right">
+      <div class="banner-emojis">🌱🌿🍃</div>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section">
+  <div class="section-label">What People Say</div>
+  <div class="section-title">Our customers love us</div>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <div class="testi-text">"My Monstera arrived in perfect condition, beautifully packaged. The care card was a lovely touch — it's now thriving in my living room!"</div>
+      <div class="testi-author">
+        <div class="testi-avatar av1">🧑</div>
+        <div>
+          <div class="testi-name">Sophie M.</div>
+          <div class="testi-title">London, UK</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card accent">
+      <div class="stars">★★★★★</div>
+      <div class="testi-text">"I've ordered five times now. Every single plant has been healthy, well-rooted and exactly as described. Lush & Leaf is the only place I shop for plants."</div>
+      <div class="testi-author">
+        <div class="testi-avatar av2">👩</div>
+        <div>
+          <div class="testi-name">Priya K.</div>
+          <div class="testi-title">Manchester, UK</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <div class="testi-text">"The plant quiz is genuinely brilliant. As a total beginner I was nervous, but it matched me with the easiest, most beautiful plants. I'm obsessed."</div>
+      <div class="testi-author">
+        <div class="testi-avatar av3">🧔</div>
+        <div>
+          <div class="testi-name">James W.</div>
+          <div class="testi-title">Bristol, UK</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">Lush<span>&Leaf</span></div>
+      <p>Bringing nature indoors, one plant at a time. Sustainably sourced, lovingly packed, expert care guides included.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#">All Plants</a></li>
+        <li><a href="#">Bestsellers</a></li>
+        <li><a href="#">New Arrivals</a></li>
+        <li><a href="#">Sale</a></li>
+        <li><a href="#">Gift Cards</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Help</h4>
+      <ul>
+        <li><a href="#">Plant Care Hub</a></li>
+        <li><a href="#">Delivery Info</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Blog</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Lush & Leaf Ltd. All rights reserved.</p>
+    <div class="social-links">
+      <a href="#">ig</a>
+      <a href="#">tw</a>
+      <a href="#">pt</a>
+      <a href="#">tk</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.add-to-cart').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const orig = this.textContent;
+      this.textContent = '✓ Added!';
+      this.style.background = 'var(--sage-dark)';
+      this.style.color = 'white';
+      setTimeout(() => {
+        this.textContent = orig;
+        this.style.background = '';
+        this.style.color = '';
+      }, 1600);
+    });
+  });
+</script>
+</body>
+</html>
